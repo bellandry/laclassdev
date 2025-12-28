@@ -1,11 +1,12 @@
-"use client"
+"use client";
 
-import { BlogCard } from '@/components/blog/blog-card';
-import { BlogPost } from '@/types/blog';
-import gsap from 'gsap';
-import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
-import { parseMarkdown } from '../../../components/blog/markdown-parser';
+import { BlogCard } from "@/components/blog/blog-card";
+import { BlogPost } from "@/types/blog";
+import gsap from "gsap";
+import Image from "next/image";
+import Link from "next/link";
+import React, { useEffect, useRef, useState } from "react";
+import { parseMarkdown } from "../../../components/blog/markdown-parser";
 
 interface BlogPageProps {
   post: BlogPost | null;
@@ -13,9 +14,9 @@ interface BlogPageProps {
 }
 
 const BlogPage: React.FC<BlogPageProps> = ({ post, relatedPosts }) => {
-  const [activeSection, setActiveSection] = useState<string>('');
+  const [activeSection, setActiveSection] = useState<string>("");
   const contentRef = useRef<HTMLDivElement>(null);
-  
+
   useEffect(() => {
     // Scroll to top when post changes
     window.scrollTo(0, 0);
@@ -23,10 +24,10 @@ const BlogPage: React.FC<BlogPageProps> = ({ post, relatedPosts }) => {
 
   useEffect(() => {
     if (!post) return;
-    
+
     // Refresh Prism
-    if ((window as any).Prism) {
-        setTimeout(() => (window as any).Prism.highlightAll(), 100);
+    if (window.Prism) {
+      setTimeout(() => window.Prism.highlightAll(), 100);
     }
 
     const observer = new IntersectionObserver(
@@ -37,101 +38,171 @@ const BlogPage: React.FC<BlogPageProps> = ({ post, relatedPosts }) => {
           }
         });
       },
-      { rootMargin: '-20% 0px -60% 0px' } 
+      { rootMargin: "-20% 0px -60% 0px" }
     );
 
-    const headers = document.querySelectorAll('h2, h3');
+    const headers = document.querySelectorAll("h2, h3");
     headers.forEach((h) => observer.observe(h));
 
-    gsap.fromTo(".blog-hero-text", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, delay: 0.2 });
+    gsap.fromTo(
+      ".blog-hero-text",
+      { y: 50, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1, delay: 0.2 }
+    );
 
     return () => observer.disconnect();
   }, [post]);
 
-  if (!post) return <div className="min-h-screen bg-[#050505] flex items-center justify-center text-white">Loading...</div>;
+  if (!post)
+    return (
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center text-white">
+        Loading...
+      </div>
+    );
 
   const { elements, toc } = parseMarkdown(post.content);
 
+  const scrollToId = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    el.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
   return (
-    <article className="min-h-screen bg-[#050505] pt-32 pb-24" itemScope itemType="https://schema.org/Article">
-      
+    <article
+      className="min-h-screen bg-[#050505] pt-32 pb-24"
+      itemScope
+      itemType="https://schema.org/Article"
+    >
       {/* Hero Header */}
       <header className="max-w-7xl mx-auto px-6 md:px-12 mb-10">
-          <div className="flex gap-4 mb-6">
-               <span className="px-3 py-1 border border-cyan-500/30 text-cyan-400 text-xs font-bold uppercase tracking-widest rounded-full">{post.tag}</span>
-               <span className="px-3 py-1 border border-white/10 text-slate-400 text-xs font-bold uppercase tracking-widest rounded-full">Read Article</span>
+        <div className="flex gap-4 mb-6">
+          <span className="px-3 py-1 border border-cyan-500/30 text-cyan-400 text-xs font-bold uppercase tracking-widest rounded-full">
+            {post.tag}
+          </span>
+          <span className="px-3 py-1 border border-white/10 text-slate-400 text-xs font-bold uppercase tracking-widest rounded-full">
+            Read Article
+          </span>
+        </div>
+        <h1
+          className="blog-hero-text text-4xl md:text-7xl font-display font-bold text-white leading-[0.9] mb-8 max-w-5xl"
+          itemProp="headline"
+        >
+          {post.title}
+        </h1>
+        <div className="flex items-center gap-4 border-t border-white/10 pt-8 mt-8">
+          <div className="w-12 aspect-square bg-slate-800 rounded-full overflow-hidden">
+            <Image
+              src="/landry-avatar.png"
+              alt={`${post.author}'s image`}
+              width={50}
+              height={50}
+              className="object-cover h-full"
+              itemProp="image"
+            />
           </div>
-          <h1 className="blog-hero-text text-4xl md:text-7xl font-display font-bold text-white leading-[0.9] mb-8 max-w-5xl" itemProp="headline">
-              {post.title}
-          </h1>
-          <div className="flex items-center gap-4 border-t border-white/10 pt-8 mt-8">
-              <div className="w-12 aspect-square bg-slate-800 rounded-full overflow-hidden">
-                <Image src="/projects/wiishop.jpg" alt={`${post.author}'s image`} width={50} height={50} className='object-cover h-full' itemProp="image" />
-              </div>
-              <div itemProp="author" itemScope itemType="https://schema.org/Person">
-                  <div className="text-white font-bold uppercase tracking-widest text-sm" itemProp="name">{post.author}</div>
-                  <time className="text-slate-500 text-xs uppercase tracking-widest" dateTime={post.date} itemProp="datePublished">{post.date}</time>
-              </div>
+          <div itemProp="author" itemScope itemType="https://schema.org/Person">
+            <div
+              className="text-white font-bold uppercase tracking-widest text-sm"
+              itemProp="name"
+            >
+              {post.author}
+            </div>
+            <time
+              className="text-slate-500 text-xs uppercase tracking-widest"
+              dateTime={post.date}
+              itemProp="datePublished"
+            >
+              {post.date}
+            </time>
           </div>
+        </div>
       </header>
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 grid md:grid-cols-12 gap-12">
-          
-          {/* Sidebar (TOC) */}
-          <aside className="hidden md:block md:col-span-3">
-             <div className="sticky top-30">
-                 <h4 className="text-white font-bold uppercase tracking-widest text-xs mb-6 border-b border-white/10 pb-2">Contents</h4>
-                 <ul className="space-y-4 border-l border-white/10">
-                     {toc.map((section) => (
-                         <li key={section.id} className={`pl-4 transition-all duration-300 ${section.level === 3 ? 'ml-4' : ''}`}>
-                             <a 
-                                href={`#${section.id}`}
-                                className={`text-sm hover:text-cyan-400 transition-colors block ${activeSection === section.id ? 'text-cyan-400 font-bold translate-x-2' : 'text-slate-500'}`}
-                             >
-                                 {section.title}
-                             </a>
-                         </li>
-                     ))}
-                 </ul>
+        {/* Sidebar (TOC) */}
+        <aside className="hidden md:block md:col-span-3">
+          <div className="sticky top-30">
+            <h4 className="text-white font-bold uppercase tracking-widest text-xs mb-6 border-b border-white/10 pb-2">
+              Contents
+            </h4>
+            <ul className="space-y-4 border-l border-white/10">
+              {toc.map((section) => (
+                <li
+                  key={section.id}
+                  className={`pl-4 transition-all duration-300 ${
+                    section.level === 3 ? "ml-4" : ""
+                  }`}
+                >
+                  <Link
+                    href={`#`}
+                    onClick={() => scrollToId(section.id)}
+                    className={`text-sm hover:text-cyan-400 transition-colors block ${
+                      activeSection === section.id
+                        ? "text-cyan-400 font-bold translate-x-2"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {section.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
-                 <div className="mt-12 p-6 bg-white/5 border border-white/10 rounded-lg">
-                    <p className="text-xs text-slate-400 mb-4">Have questions?</p>
-                    <a href="#contact" className="text-cyan-400 text-sm font-bold uppercase tracking-widest hover:text-white transition-colors">Contact Me →</a>
-                 </div>
-             </div>
-          </aside>
+            <div className="mt-12 p-6 bg-white/5 border border-white/10 rounded-lg">
+              <p className="text-xs text-slate-400 mb-4">Have questions?</p>
+              <Link
+                href="/"
+                onClick={() => scrollToId("contact")}
+                className="text-cyan-400 text-sm font-bold uppercase tracking-widest hover:text-white transition-colors"
+              >
+                Contact Me →
+              </Link>
+            </div>
+          </div>
+        </aside>
 
-          {/* Main Content */}
-          <article ref={contentRef} className="md:col-span-8 md:col-start-5">
-             {elements}
-             
-             {/* Article Footer */}
-             <div className="mt-24 pt-12 border-t border-white/10">
-                 <h3 className="text-2xl font-display font-bold text-white mb-8">Share this article</h3>
-                 <div className="flex flex-wrap gap-4">
-                     {['Twitter', 'LinkedIn', 'Facebook'].map(social => (
-                         <button key={social} className="px-6 py-3 border border-white/20 rounded-full text-slate-400 hover:bg-white hover:text-black hover:border-white transition-all text-sm uppercase tracking-widest">
-                             {social}
-                         </button>
-                     ))}
-                 </div>
-             </div>
+        {/* Main Content */}
+        <article ref={contentRef} className="md:col-span-8 md:col-start-5">
+          {elements}
 
-            {/* Related Posts */}
-            {relatedPosts.length > 0 && (
-              <div className="mt-24">
-                  <h3 className="text-4xl font-display font-bold text-white mb-12">Read <span className="text-cyan-400">Next</span></h3>
-                  <div className="grid md:grid-cols-2 gap-8">
-                    {relatedPosts.map((related, index) => (
-                      <div key={related.id}>
-                        <BlogCard index={index} article={related} />
-                      </div>
-                    ))}
+          {/* Article Footer */}
+          <div className="mt-24 pt-12 border-t border-white/10">
+            <h3 className="text-2xl font-display font-bold text-white mb-8">
+              Share this article
+            </h3>
+            <div className="flex flex-wrap gap-4">
+              {["X", "LinkedIn", "Facebook"].map((social) => (
+                <button
+                  key={social}
+                  className="px-6 py-3 border border-white/20 rounded-full text-slate-400 hover:bg-white hover:text-black hover:border-white transition-all text-sm uppercase tracking-widest"
+                >
+                  {social}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Related Posts */}
+          {relatedPosts.length > 0 && (
+            <div className="mt-24">
+              <h3 className="text-4xl font-display font-bold text-white mb-12">
+                Read <span className="text-cyan-400">Next</span>
+              </h3>
+              <div className="grid md:grid-cols-2 gap-8">
+                {relatedPosts.map((related, index) => (
+                  <div key={related.id}>
+                    <BlogCard index={index} article={related} />
                   </div>
+                ))}
               </div>
-            )}
-          </article>
-
+            </div>
+          )}
+        </article>
       </div>
     </article>
   );
