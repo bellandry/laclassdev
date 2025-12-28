@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { CodeBlock } from "./code-block";
 
 interface Section {
@@ -67,9 +68,10 @@ export const parseMarkdown = (text: string) => {
     if (imgMatch) {
       elements.push(
         <figure key={index} className="my-12">
-          <img
+          <Image
             src={imgMatch[2]}
             alt={imgMatch[1]}
+            fill
             className="w-full rounded-lg border border-white/10"
           />
           <figcaption className="text-center text-slate-500 text-sm mt-4 italic">
