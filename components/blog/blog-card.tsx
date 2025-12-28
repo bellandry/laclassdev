@@ -1,4 +1,5 @@
 import { BlogPost } from "@/types/blog";
+import Image from "next/image";
 import Link from "next/link";
 
 export type BlogCardProps = {
@@ -25,12 +26,13 @@ export const BlogCard = ({ article, index, filter }: BlogCardProps) => {
           className={`relative overflow-hidden border border-white/10 rounded-sm mb-6 ${
             index === 0 && filter === "All"
               ? "w-full lg:w-2/3 aspect-video"
-              : "aspect-[4/3]"
+              : "aspect-4/3"
           }`}
         >
-          <img
+          <Image
             src={article.image}
             alt={article.title}
+            fill
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter grayscale group-hover:grayscale-0"
           />
           <div className="absolute top-4 left-4 bg-black/80 backdrop-blur-md px-4 py-1 text-xs font-bold uppercase tracking-widest border border-white/10 text-cyan-400">
@@ -46,14 +48,15 @@ export const BlogCard = ({ article, index, filter }: BlogCardProps) => {
         >
           <div className="flex items-center gap-4 mb-4 text-xs font-mono text-slate-500 uppercase tracking-widest">
             <time dateTime={article.date}>{article.date}</time>
-            <span className="w-8 h-[1px] bg-slate-700"></span>
+            <span className="w-8 h-px bg-slate-700"></span>
+            <span>{article.author}</span>
           </div>
 
           <h2
-            className={`font-display font-bold text-white mb-4 leading-tight group-hover:text-cyan-400 line-clamp-3 transition-colors ${
+            className={`font-display font-bold text-white mb-4 leading-tight group-hover:text-cyan-400 transition-colors ${
               index === 0 && filter === "All"
-                ? "text-4xl md:text-5xl"
-                : "text-xl md:text-2xl"
+                ? "text-4xl md:text-5xl line-clamp-5"
+                : "text-xl md:text-2xl line-clamp-3"
             }`}
           >
             {article.title}

@@ -1,3 +1,4 @@
+import { getAllPosts } from "@/services/blog";
 import { PageClient } from "./page-client";
 
 export default function Home() {
@@ -5,17 +6,24 @@ export default function Home() {
   const personSchema = {
     "@context": "https://schema.org",
     "@type": "Person",
-    "name": "Landry Bella",
-    "url": "https://laclass.dev",
-    "image": "https://laclass.dev/profile.jpg",
-    "jobTitle": "Software Engineer & Tech Lead",
-    "sameAs": [
+    name: "Landry Bella",
+    url: "https://laclass.dev",
+    image: "https://laclass.dev/profile.jpg",
+    jobTitle: "Software Engineer & Tech Lead",
+    sameAs: [
       "https://github.com/bellandry",
       "https://linkedin.com/in/bellandry",
-      "https://x.com/LaclassDev"
+      "https://x.com/LaclassDev",
     ],
-    "knowsAbout": ["Software Engineering", "React", "Node.js", "Full Stack Development", "Leadership"]
+    knowsAbout: [
+      "Software Engineering",
+      "React",
+      "Node.js",
+      "Full Stack Development",
+      "Leadership",
+    ],
   };
+  const allArticles = getAllPosts();
 
   return (
     <div>
@@ -24,7 +32,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
       />
-      <PageClient />
+      <PageClient posts={allArticles} />
     </div>
   );
 }
